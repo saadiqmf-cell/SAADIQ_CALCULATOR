@@ -75,3 +75,89 @@ showHistory();
 </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAADIQ CALCULATOR</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#0a0a0a">
+
+<style>
+body{background:#0a0a0a;color:#fff;font-family:Arial;text-align:center;padding:15px}
+h2{color:#d4a017}
+.calculator{max-width:350px;margin:auto}
+#screen{width:94%;height:65px;background:#222;color:#d4af37;font-size:30px;text-align:right;border:1px solid #d4af37;border-radius:10px;padding:8px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:15px}
+button{height:60px;border:0;border-radius:10px;background:#252525;color:white;font-size:22px}
+.gold{background:#a87912;color:white}
+#history{color:#d4af37}
+</style>
+</head>
+<body>
+<h2>👑 SAADIQ CALCULATOR</h2>
+<div class="calculator">
+<input id="screen" readonly>
+<div class="keys">
+<button onclick="clearScreen()">C</button>
+<button onclick="back()">⌫</button>
+<button class="gold" onclick="add('%')">%</button>
+<button class="gold" onclick="add('/')">÷</button>
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button class="gold" onclick="add('*')">×</button>
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button class="gold" onclick="add('-')">−</button>
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button class="gold" onclick="add('+')">+</button>
+<button onclick="add('0')">0</button>
+<button onclick="add('.')">.</button>
+<button class="gold" style="grid-column:span 2" onclick="calculate()">=</button>
+</div>
+<h3>History</h3>
+<div id="history"></div>
+<button class="gold" onclick="clearHistory()">Delete History</button>
+</div>
+
+<script>
+let screen=document.getElementById('screen');
+let history=JSON.parse(localStorage.getItem('history')||'[]');
+
+function add(x){screen.value+=x}
+function clearScreen(){screen.value=''}
+function back(){screen.value=screen.value.slice(0,-1)}
+
+function showHistory(){
+document.getElementById('history').innerHTML=history.map(x=>'<p>'+x+'</p>').join('');
+}
+
+function calculate(){
+try{
+let expression=screen.value;
+if(!/^[0-9+\-*/%.() ]+$/.test(expression))throw Error();
+let result=Function('"use strict";return ('+expression+')')();
+if(!Number.isFinite(result))throw Error();
+history.unshift(expression+' = '+result);
+history=history.slice(0,5);
+localStorage.setItem('history',JSON.stringify(history));
+screen.value=result;
+showHistory();
+}catch(e){screen.value='Error'}
+}
+
+function clearHistory(){
+history=[];
+localStorage.removeItem('history');
+showHistory();
+}
+showHistory();
+</script>
+</body>
+</html>
